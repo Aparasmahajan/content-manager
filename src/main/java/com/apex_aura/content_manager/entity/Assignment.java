@@ -26,6 +26,16 @@ public class Assignment {
 
     private String fileUrl;
 
+    // LINK (default) | TEXT | EXAM
+    @Column(length = 20)
+    private String assignmentType = "LINK";
+
+    @Lob
+    private String textContent; // used when assignmentType = TEXT
+
+    @Column(length = 100)
+    private String examCode; // used when assignmentType = EXAM
+
     @Column(length = 10)
     private String dueDate; // "YYYY-MM-DD"
 

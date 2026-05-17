@@ -23,11 +23,15 @@ public class AssignmentServiceImpl implements AssignmentService {
     @Override
     public ResponseDTO createAssignment(Map<String, Object> body, Long userId) {
         try {
+            String type = body.get("assignmentType") != null ? body.get("assignmentType").toString() : "LINK";
             Assignment a = Assignment.builder()
                     .folderId(Long.valueOf(body.get("folderId").toString()))
                     .title((String) body.get("title"))
                     .description(body.get("description") != null ? (String) body.get("description") : null)
+                    .assignmentType(type)
                     .fileUrl(body.get("fileUrl") != null ? (String) body.get("fileUrl") : null)
+                    .textContent(body.get("textContent") != null ? (String) body.get("textContent") : null)
+                    .examCode(body.get("examCode") != null ? (String) body.get("examCode") : null)
                     .dueDate(body.get("dueDate") != null ? (String) body.get("dueDate") : null)
                     .postedByUserId(userId)
                     .build();
@@ -59,8 +63,10 @@ public class AssignmentServiceImpl implements AssignmentService {
                     .studentId(studentId)
                     .build());
 
+            if (body.get("submissionType") != null) sub.setSubmissionType(body.get("submissionType").toString());
             if (body.get("fileUrl") != null) sub.setFileUrl((String) body.get("fileUrl"));
             if (body.get("textResponse") != null) sub.setTextResponse((String) body.get("textResponse"));
+            if (body.get("examLink") != null) sub.setExamLink((String) body.get("examLink"));
 
             AssignmentSubmission saved = submissionRepository.save(sub);
             return ResponseDTO.builder().status("SUCCESS").message("Submitted").responseCode(2000).data(saved).build();
@@ -89,6 +95,18 @@ public class AssignmentServiceImpl implements AssignmentService {
                 AssignmentSubmission saved = submissionRepository.save(sub);
                 return ResponseDTO.builder().status("SUCCESS").message("Graded").responseCode(2000).data(saved).build();
             }).orElseGet(() -> ResponseDTO.builder().status("FAILURE").message("Submission not found").responseCode(5404).build());
+        } catch (Exception e) {
+            return ResponseDTO.builder().status("FAILURE").message(e.getMessage()).responseCode(5000).build();
+        }
+    }
+
+    @Override
+    public ResponseDTO deleteAssignment(Long assignmentId, Long userId) {
+        try {
+            return assignmentRepository.findById(assignmentId).map(a -> {
+                assignmentRepository.delete(a);
+                return ResponseDTO.builder().status("SUCCESS").message("Deleted").responseCode(2000).build();
+            }).orElseGet(() -> ResponseDTO.builder().status("FAILURE").message("Assignment not found").responseCode(5404).build());
         } catch (Exception e) {
             return ResponseDTO.builder().status("FAILURE").message(e.getMessage()).responseCode(5000).build();
         }

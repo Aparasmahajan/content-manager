@@ -22,10 +22,16 @@ public class AssignmentSubmission {
     @Column(name = "student_id", nullable = false)
     private Long studentId;
 
+    // TEXT | FILE | EXAM
+    @Column(length = 20)
+    private String submissionType;
+
     private String fileUrl;
 
     @Lob
     private String textResponse;
+
+    private String examLink; // generated exam link if submissionType = EXAM
 
     @Column(nullable = false, updatable = false)
     private ZonedDateTime submittedAt;

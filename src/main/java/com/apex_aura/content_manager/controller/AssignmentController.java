@@ -44,6 +44,12 @@ public class AssignmentController {
         return assignmentService.gradeSubmission(body);
     }
 
+    @DeleteMapping("/{assignmentId}")
+    ResponseDTO deleteAssignment(@PathVariable Long assignmentId, HttpServletRequest request) {
+        Long userId = Long.valueOf(request.getHeader("userId"));
+        return assignmentService.deleteAssignment(assignmentId, userId);
+    }
+
     @GetMapping("/student/{studentId}")
     ResponseDTO getStudentSubmissions(@PathVariable Long studentId) {
         return assignmentService.getStudentSubmissions(studentId);

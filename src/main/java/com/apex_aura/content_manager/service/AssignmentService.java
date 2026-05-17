@@ -11,4 +11,5 @@ public interface AssignmentService {
     ResponseDTO getSubmissions(Long assignmentId);
     ResponseDTO gradeSubmission(Map<String, Object> body);
     ResponseDTO getStudentSubmissions(Long studentId);
+    ResponseDTO deleteAssignment(Long assignmentId, Long userId);
 }

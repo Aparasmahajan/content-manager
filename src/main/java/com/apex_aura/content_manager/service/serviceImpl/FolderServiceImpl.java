@@ -281,8 +281,26 @@ public class FolderServiceImpl implements FolderService {
 
             }).filter(folderResponse -> folderResponse != null).collect(Collectors.toList());
 
+            // Collect all folder IDs the user can access
+            Set<Long> accessibleIds = folderResponses.stream()
+                    .map(FolderResponse::getFolderId)
+                    .collect(Collectors.toSet());
+
+            // Build a map: folderId → parentFolderId (only for non-root folders)
+            Map<Long, Long> parentMap = folders.stream()
+                    .filter(f -> f.getParentFolder() != null)
+                    .collect(Collectors.toMap(
+                            Folder::getFolderId,
+                            f -> f.getParentFolder().getFolderId()
+                    ));
+
+            // Entry points = accessible folders whose parent is NOT also accessible
+            // (if parent is accessible, the student reaches this folder through the parent)
             List<FolderResponse> finalResponses = folderResponses.stream()
-                    .filter(x-> x.getIsRoot())
+                    .filter(fr -> {
+                        Long parentId = parentMap.get(fr.getFolderId());
+                        return parentId == null || !accessibleIds.contains(parentId);
+                    })
                     .collect(Collectors.toList());
 
             return ResponseDTO.builder()
