@@ -19,4 +19,6 @@ public interface FolderService {
     ResponseDTO getFolderAdmins(Long folderId, HttpServletRequest request);
 
     ResponseDTO getFolderAdmins(FolderAdminRequest folderAdminRequest, HttpServletRequest request);
+
+    ResponseDTO deleteFolder(Long folderId, HttpServletRequest request);
 }

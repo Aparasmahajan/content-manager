@@ -22,6 +22,10 @@ public class JwtUtil {
         return getClaims(token).get("userId", Long.class);
     }
 
+    public String extractRoles(String token) {
+        return getClaims(token).get("roles", String.class);
+    }
+
     private Claims getClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(Keys.hmacShaKeyFor(key.getBytes(StandardCharsets.UTF_8)))

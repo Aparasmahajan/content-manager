@@ -53,6 +53,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         try {
             String username = jwtUtil.extractUsername(token);
             Long userId = jwtUtil.extractUserId(token);
+            String roles = jwtUtil.extractRoles(token);
 
             if (!id.equals(String.valueOf(userId))) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -62,6 +63,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
             request.setAttribute("username", username);
             request.setAttribute("userId", userId);
+            request.setAttribute("roles", roles != null ? roles : "");
 
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

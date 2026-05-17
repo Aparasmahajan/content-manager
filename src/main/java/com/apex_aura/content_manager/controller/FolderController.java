@@ -5,6 +5,7 @@ import com.apex_aura.content_manager.dto.request.FolderAccessRequest;
 import com.apex_aura.content_manager.dto.request.FolderAdminRequest;
 import com.apex_aura.content_manager.dto.request.FolderRequest;
 import com.apex_aura.content_manager.entity.FolderAdmin;
+import com.apex_aura.content_manager.repository.FolderAccessRepository;
 import com.apex_aura.content_manager.repository.FolderAdminRepository;
 import com.apex_aura.content_manager.repository.FolderRepository;
 import com.apex_aura.content_manager.service.FolderService;
@@ -16,13 +17,16 @@ public class FolderController {
     private final FolderService folderService;
     private final FolderAdminRepository folderAdminRepository;
     private final FolderRepository folderRepository;
+    private final FolderAccessRepository folderAccessRepository;
 
     public FolderController(FolderService folderService,
                             FolderAdminRepository folderAdminRepository,
-                            FolderRepository folderRepository) {
+                            FolderRepository folderRepository,
+                            FolderAccessRepository folderAccessRepository) {
         this.folderService = folderService;
         this.folderAdminRepository = folderAdminRepository;
         this.folderRepository = folderRepository;
+        this.folderAccessRepository = folderAccessRepository;
     }
 
     @PostMapping("/createFolder")
@@ -77,6 +81,38 @@ public class FolderController {
         } catch (Exception e) {
             return ResponseDTO.builder().status("FAILURE").message(e.getMessage()).responseCode(5000).build();
         }
+    }
+
+    @GetMapping("/folder/{folderId}/access-users")
+    public ResponseDTO getFolderAccessUsers(@PathVariable Long folderId) {
+        try {
+            var accessList = folderAccessRepository.findByFolder_FolderId(folderId);
+            var result = accessList.stream().map(a -> {
+                java.util.LinkedHashMap<String, Object> m = new java.util.LinkedHashMap<>();
+                m.put("userId", a.getUserId());
+                m.put("grantedAt", a.getGrantedAt());
+                m.put("expiresAt", a.getExpiresAt());
+                return (java.util.Map<String, Object>) m;
+            }).toList();
+            return ResponseDTO.builder().status("SUCCESS").message("SUCCESS").responseCode(2000).data(result).build();
+        } catch (Exception e) {
+            return ResponseDTO.builder().status("FAILURE").message(e.getMessage()).responseCode(5000).build();
+        }
+    }
+
+    @DeleteMapping("/folder/{folderId}/access/{userId}")
+    public ResponseDTO revokeFolderAccess(@PathVariable Long folderId, @PathVariable Long userId) {
+        try {
+            folderAccessRepository.deleteByFolder_FolderIdAndUserId(folderId, userId);
+            return ResponseDTO.builder().status("SUCCESS").message("Access revoked").responseCode(2000).build();
+        } catch (Exception e) {
+            return ResponseDTO.builder().status("FAILURE").message(e.getMessage()).responseCode(5000).build();
+        }
+    }
+
+    @DeleteMapping("/deleteFolder")
+    public ResponseDTO deleteFolder(@RequestParam Long folderId, HttpServletRequest request) {
+        return folderService.deleteFolder(folderId, request);
     }
 
     @DeleteMapping("/folder-owner/{folderId}/{userId}")

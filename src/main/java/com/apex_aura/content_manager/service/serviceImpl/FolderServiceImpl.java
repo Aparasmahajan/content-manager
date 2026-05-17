@@ -356,6 +356,47 @@ public class FolderServiceImpl implements FolderService {
     }
 
     @Override
+    public ResponseDTO deleteFolder(Long folderId, HttpServletRequest request) {
+        String roles = (String) request.getAttribute("roles");
+        boolean isAdmin = roles != null && (roles.contains("admin") || roles.contains("super"));
+        if (!isAdmin) {
+            return ResponseDTO.builder()
+                    .status("FAILURE")
+                    .message("Forbidden: only admin role can delete folders")
+                    .responseCode(403)
+                    .build();
+        }
+
+        return folderRepository.findById(folderId).map(folder -> {
+            if (Boolean.TRUE.equals(folder.getIsRoot())) {
+                return ResponseDTO.builder()
+                        .status("FAILURE")
+                        .message("Root folders cannot be deleted")
+                        .responseCode(400)
+                        .build();
+            }
+            try {
+                folderRepository.deleteById(folderId);
+                return ResponseDTO.builder()
+                        .status("SUCCESS")
+                        .message("Folder deleted successfully")
+                        .responseCode(2000)
+                        .build();
+            } catch (Exception e) {
+                return ResponseDTO.builder()
+                        .status("FAILURE")
+                        .message("Error deleting folder: " + e.getMessage())
+                        .responseCode(5000)
+                        .build();
+            }
+        }).orElseGet(() -> ResponseDTO.builder()
+                .status("FAILURE")
+                .message("Folder not found")
+                .responseCode(5001)
+                .build());
+    }
+
+    @Override
     public ResponseDTO getFolderAdmins(FolderAdminRequest folderAdminRequest, HttpServletRequest request) {
         List<FolderAdmin> folderAdmin =  folderAdminRepository.findAllByFolder_FolderId(folderAdminRequest.getFolderId());
 
